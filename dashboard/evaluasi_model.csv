@@ -1,0 +1,3 @@
+Pengujian,Jumlah Cluster,Silhouette Score
+Sampel 5%,2,0.8401239101020901
+Seluruh Dataset,2,0.8401047765964171
