@@ -14,6 +14,12 @@ st.set_page_config(
 # Lokasi folder data
 DATA = Path(__file__).parent / "dashboard"
 
+# Warna tetap setiap cluster
+WARNA_CLUSTER = {
+    "0": "steelblue",
+    "1": "orange"
+}
+
 # Membaca data dashboard
 @st.cache_data
 def load_data():
@@ -26,6 +32,10 @@ def load_data():
     )
 
 data_peta, evaluasi, karakteristik, severity, wilayah = load_data()
+
+# Menyiapkan kategori untuk visualisasi
+data_grafik = karakteristik.copy()
+data_grafik["Cluster"] = data_grafik["prediction"].astype(str)
 
 # Sidebar
 st.sidebar.title("Menu Dashboard")
@@ -90,16 +100,14 @@ if menu == "Beranda":
 
     with kiri:
         fig = px.bar(
-            karakteristik,
-            x="prediction",
+            data_grafik,
+            x="Cluster",
             y="Jumlah_Kecelakaan",
-            color=karakteristik["prediction"].astype(str),
+            color="Cluster",
             title="Distribusi Jumlah Kecelakaan",
-            color_discrete_sequence=[
-                "steelblue", "orange"
-            ],
+            color_discrete_map=WARNA_CLUSTER,
+            category_orders={"Cluster": ["0", "1"]},
             labels={
-                "prediction": "Cluster",
                 "Jumlah_Kecelakaan": "Jumlah Kecelakaan"
             }
         )
@@ -111,14 +119,14 @@ if menu == "Beranda":
 
     with kanan:
         fig = px.pie(
-            karakteristik,
-            names="prediction",
+            data_grafik,
+            names="Cluster",
             values="Jumlah_Kecelakaan",
+            color="Cluster",
             title="Persentase Anggota Cluster",
             hole=0.4,
-            color_discrete_sequence=[
-                "steelblue", "orange"
-            ]
+            color_discrete_map=WARNA_CLUSTER,
+            category_orders={"Cluster": ["0", "1"]}
         )
 
         st.plotly_chart(
@@ -173,14 +181,16 @@ elif menu == "Analisis Cluster":
     )
 
     fig = px.bar(
-        karakteristik,
-        x="prediction",
+        data_grafik,
+        x="Cluster",
         y="Rata_Rata_Severity",
-        color=karakteristik["prediction"].astype(str),
+        color="Cluster",
         title="Rata-Rata Severity Setiap Cluster",
-        color_discrete_sequence=[
-            "steelblue", "orange"
-        ]
+        color_discrete_map=WARNA_CLUSTER,
+        category_orders={"Cluster": ["0", "1"]},
+        labels={
+            "Rata_Rata_Severity": "Rata-Rata Severity"
+        }
     )
 
     st.plotly_chart(
