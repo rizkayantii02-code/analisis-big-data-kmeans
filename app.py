@@ -6,11 +6,11 @@ import plotly.graph_objects as go
 import streamlit.components.v1 as components
 from pathlib import Path
 
-# ==========================================
-# KONFIGURASI HALAMAN
-# ==========================================
+# =====================================================
+# 1. KONFIGURASI
+# =====================================================
 st.set_page_config(
-    page_title="Traffic Analytics | UMPAR",
+    page_title="Traffic Intelligence | UMPAR",
     page_icon="🚗",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -23,9 +23,9 @@ WARNA_CLUSTER = {
     "1": "#F59E0B"
 }
 
-# ==========================================
-# CUSTOM CSS
-# ==========================================
+# =====================================================
+# 2. DESAIN CSS
+# =====================================================
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -35,48 +35,84 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background-color: #F4F7FB;
+    background: #F5F7FB;
 }
 
 .block-container {
+    max-width: 1500px;
     padding-top: 2rem;
     padding-bottom: 2rem;
-    max-width: 1450px;
 }
 
+/* SIDEBAR */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #14243A 0%, #203B5B 100%);
+    background: linear-gradient(180deg, #111D30 0%, #1C3554 100%);
 }
 
 [data-testid="stSidebar"] * {
-    color: white !important;
+    color: #FFFFFF;
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] label {
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    transition: all 0.2s ease;
 }
 
-h1 {
-    color: #14243A;
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: #294766;
+}
+
+/* HEADER */
+.hero {
+    background: linear-gradient(115deg, #14243A, #28517B);
+    padding: 30px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(20,36,58,0.12);
+    animation: fadeIn 0.6s ease;
+}
+
+.hero h1 {
+    color: white !important;
+    font-size: 30px;
     font-weight: 800;
+    margin-bottom: 8px;
 }
 
-h2, h3 {
-    color: #203B5B;
-    font-weight: 700;
+.hero p {
+    color: #D5E3F2;
+    margin-bottom: 0;
+    font-size: 14px;
 }
 
+/* SECTION */
+.section-title {
+    color: #172B45;
+    font-size: 21px;
+    font-weight: 750;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+/* METRIC CARDS */
 [data-testid="stMetric"] {
     background: white;
-    border: 1px solid #E4EAF2;
     padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(20,36,58,0.05);
+    border: 1px solid #E5EAF1;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(20,36,58,0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(20,36,58,0.09);
 }
 
 [data-testid="stMetricLabel"] {
-    color: #64748B;
+    color: #718096;
     font-weight: 600;
 }
 
@@ -85,55 +121,54 @@ h2, h3 {
     font-weight: 800;
 }
 
+/* CHART */
 [data-testid="stPlotlyChart"] {
     background: white;
-    border-radius: 14px;
     padding: 10px;
-    border: 1px solid #E4EAF2;
+    border-radius: 15px;
+    border: 1px solid #E5EAF1;
+    box-shadow: 0 4px 14px rgba(20,36,58,0.04);
 }
 
+/* TABLE */
 [data-testid="stDataFrame"] {
+    border: 1px solid #E5EAF1;
     border-radius: 12px;
 }
 
-.stAlert {
-    border-radius: 10px;
+/* FOOTER */
+.footer {
+    text-align: center;
+    padding: 22px;
+    color: #8492A6;
+    font-size: 12px;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stButton button {
+    border-radius: 9px;
 }
 
 hr {
     border-color: #E2E8F0;
 }
-
-.footer {
-    text-align: center;
-    color: #94A3B8;
-    font-size: 12px;
-    padding: 20px 0;
-}
-
-.header-box {
-    background: linear-gradient(120deg, #14243A, #28517B);
-    padding: 28px;
-    border-radius: 16px;
-    color: white;
-    margin-bottom: 25px;
-}
-
-.header-box h2 {
-    color: white !important;
-    margin-bottom: 5px;
-}
-
-.header-box p {
-    color: #D7E5F5;
-    margin-bottom: 0;
-}
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# MEMBACA DATA
-# ==========================================
+# =====================================================
+# 3. MEMBACA DATA
+# =====================================================
 @st.cache_data
 def load_data():
     return (
@@ -147,26 +182,58 @@ def load_data():
 try:
     data_peta, evaluasi, karakteristik, severity, wilayah = load_data()
 except Exception as e:
-    st.error(f"Data dashboard gagal dibaca: {e}")
+    st.error(f"Gagal membaca file data: {e}")
     st.stop()
 
 data_grafik = karakteristik.copy()
 data_grafik["Cluster"] = data_grafik["prediction"].astype(str)
-data_grafik["Warna"] = data_grafik["Cluster"].map(WARNA_CLUSTER)
 
 total = karakteristik["Jumlah_Kecelakaan"].sum()
 
-# ==========================================
-# SIDEBAR
-# ==========================================
+# =====================================================
+# 4. FUNGSI DESAIN GRAFIK
+# =====================================================
+def atur_grafik(fig):
+    fig.update_layout(
+        template="plotly_white",
+        font=dict(
+            family="Inter",
+            color="#334155"
+        ),
+        title_font=dict(
+            size=17,
+            color="#172B45"
+        ),
+        margin=dict(l=25, r=25, t=65, b=25),
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        legend_title_text="Cluster"
+    )
+    return fig
+
+# =====================================================
+# 5. SIDEBAR
+# =====================================================
 with st.sidebar:
-    st.markdown("## 🚗 TRAFFIC")
-    st.markdown("### ANALYTICS")
-    st.caption("BIG DATA PROJECT | UMPAR")
+
+    st.markdown("""
+    <div style="padding:10px 0 20px 0;">
+        <div style="font-size:27px;font-weight:800;">
+            🚗 TRAFFIC
+        </div>
+        <div style="font-size:14px;letter-spacing:3px;color:#A9C2DE;">
+            INTELLIGENCE
+        </div>
+        <div style="font-size:11px;color:#8EA7C2;margin-top:5px;">
+            BIG DATA ANALYTICS
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     st.markdown("---")
 
     menu = st.radio(
-        "NAVIGASI",
+        "MAIN MENU",
         [
             "Beranda",
             "Peta Interaktif",
@@ -178,163 +245,209 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    st.markdown("**Teknologi**")
-    st.caption("⚙️ Apache Spark")
-    st.caption("📊 K-Means")
-    st.caption("🗺️ Folium")
-    st.caption("📈 Streamlit & Plotly")
+
+    st.markdown("**PROJECT INFORMATION**")
+    st.caption("Dataset: US Accidents")
+    st.caption("Metode: K-Means")
+    st.caption("Engine: Apache Spark")
+    st.caption("Periode: 2016–2023")
 
     st.markdown("---")
-    st.caption("Universitas Muhammadiyah Parepare")
-    st.caption("2026")
 
-# ==========================================
-# HEADER
-# ==========================================
+    st.markdown("""
+    <div style="font-size:11px;color:#A9C2DE;">
+        DEVELOPED FOR<br>
+        UNIVERSITAS MUHAMMADIYAH PAREPARE<br>
+        © 2026
+    </div>
+    """, unsafe_allow_html=True)
+
+# =====================================================
+# 6. HEADER UTAMA
+# =====================================================
 st.markdown("""
-<div class="header-box">
-    <h2>Traffic Accident Analytics</h2>
-    <p>Analisis Pengelompokan Lokasi Kecelakaan Lalu Lintas
-    di Amerika Serikat Menggunakan K-Means Berbasis Apache Spark</p>
+<div class="hero">
+    <div style="font-size:12px;letter-spacing:2px;color:#BBD3EC;">
+        BIG DATA PROJECT · UMPAR 2026
+    </div>
+    <h1>Traffic Accident Analytics</h1>
+    <p>
+        Analisis Pengelompokan Lokasi Kecelakaan Lalu Lintas
+        di Amerika Serikat Menggunakan K-Means Berbasis Apache Spark
+    </p>
 </div>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# BERANDA
-# ==========================================
+# =====================================================
+# 7. BERANDA
+# =====================================================
 if menu == "Beranda":
 
-    st.subheader("📊 Ringkasan Hasil Analisis")
-    st.caption("Gambaran umum hasil pengolahan dataset US Accidents 2016–2023.")
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric(
-        "Total Kecelakaan",
-        f"{total:,.0f}".replace(",", "."),
-        help="Jumlah seluruh data yang dianalisis"
+    st.markdown(
+        '<div class="section-title">📊 Ringkasan Hasil Analisis</div>',
+        unsafe_allow_html=True
     )
 
-    c2.metric("Jumlah Cluster", len(karakteristik))
-    c3.metric("Silhouette Score", "0.840105")
-    c4.metric("Ukuran Dataset", "2,85 GB")
+    st.caption("Gambaran umum hasil pengolahan dataset US Accidents.")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Total Kecelakaan",
+        f"{total:,.0f}".replace(",", ".")
+    )
+
+    col2.metric(
+        "Jumlah Cluster",
+        len(karakteristik)
+    )
+
+    col3.metric(
+        "Silhouette Score",
+        "0.840105"
+    )
+
+    col4.metric(
+        "Ukuran Dataset",
+        "2,85 GB"
+    )
 
     st.markdown("---")
 
     kiri, kanan = st.columns(2)
 
     with kiri:
+
         fig = px.bar(
             data_grafik,
             x="Cluster",
             y="Jumlah_Kecelakaan",
             color="Cluster",
-            title="Jumlah Kecelakaan per Cluster",
+            title="Distribusi Jumlah Kecelakaan",
             color_discrete_map=WARNA_CLUSTER,
             category_orders={"Cluster": ["0", "1"]},
-            text_auto=".2s",
+            text="Jumlah_Kecelakaan",
             labels={
-                "Jumlah_Kecelakaan": "Jumlah Kecelakaan",
-                "Cluster": "Kelompok"
+                "Cluster": "Kelompok",
+                "Jumlah_Kecelakaan": "Jumlah Kecelakaan"
             }
         )
 
-        fig.update_layout(
-            template="plotly_white",
-            showlegend=False,
-            margin=dict(l=20, r=20, t=60, b=20),
-            title_font_size=17
+        fig.update_traces(
+            texttemplate="%{y:,.0f}",
+            textposition="outside"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(showlegend=False)
+
+        st.plotly_chart(
+            atur_grafik(fig),
+            use_container_width=True
+        )
 
     with kanan:
+
         fig = px.pie(
             data_grafik,
             names="Cluster",
             values="Jumlah_Kecelakaan",
             color="Cluster",
             title="Persentase Anggota Cluster",
-            hole=0.55,
+            hole=0.58,
             color_discrete_map=WARNA_CLUSTER,
-            category_orders={"Cluster": ["0", "1"]},
-            labels={"Cluster": "Kelompok"}
+            category_orders={"Cluster": ["0", "1"]}
         )
 
         fig.update_traces(
             textposition="inside",
-            textinfo="percent+label"
+            textinfo="percent+label",
+            marker=dict(line=dict(color="white", width=3))
         )
 
-        fig.update_layout(
-            template="plotly_white",
-            margin=dict(l=20, r=20, t=60, b=20),
-            title_font_size=17
+        st.plotly_chart(
+            atur_grafik(fig),
+            use_container_width=True
         )
-
-        st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("---")
-    st.subheader("📌 Kesimpulan Hasil Pengelompokan")
 
-    col1, col2 = st.columns(2)
+    st.markdown(
+        '<div class="section-title">📍 Hasil Pengelompokan Wilayah</div>',
+        unsafe_allow_html=True
+    )
 
-    with col1:
+    a, b = st.columns(2)
+
+    with a:
         st.info(
-            "**Cluster 0 — Wilayah Barat**\n\n"
-            "2.483.456 data kecelakaan (32,1%)."
+            "**CLUSTER 0 — WILAYAH BARAT**\n\n"
+            "2.483.456 kecelakaan\n\n"
+            "32,1% dari seluruh data"
         )
 
-    with col2:
+    with b:
         st.warning(
-            "**Cluster 1 — Wilayah Timur**\n\n"
-            "5.244.938 data kecelakaan (67,9%)."
+            "**CLUSTER 1 — WILAYAH TIMUR**\n\n"
+            "5.244.938 kecelakaan\n\n"
+            "67,9% dari seluruh data"
         )
 
     st.success(
-        "Pengelompokan menghasilkan dua cluster dengan "
-        "nilai Silhouette Score sebesar 0.840105."
+        "Hasil pengujian menghasilkan dua cluster "
+        "dengan Silhouette Score sebesar 0.840105."
     )
 
-# ==========================================
-# PETA INTERAKTIF
-# ==========================================
+# =====================================================
+# 8. PETA INTERAKTIF
+# =====================================================
 elif menu == "Peta Interaktif":
 
-    st.subheader("🗺️ Peta Persebaran Lokasi Kecelakaan")
-    st.caption("Visualisasi persebaran titik kecelakaan berdasarkan hasil K-Means.")
+    st.markdown(
+        '<div class="section-title">🗺️ Peta Persebaran Kecelakaan</div>',
+        unsafe_allow_html=True
+    )
 
-    col1, col2 = st.columns(2)
+    st.caption(
+        "Peta lokasi kecelakaan lalu lintas berdasarkan hasil pengelompokan K-Means."
+    )
 
-    with col1:
+    a, b = st.columns(2)
+
+    with a:
         st.info("🔵 Cluster 0 — Wilayah Barat")
 
-    with col2:
+    with b:
         st.warning("🟠 Cluster 1 — Wilayah Timur")
 
     peta_path = DATA / "peta_interaktif.html"
 
     if peta_path.exists():
+
         components.html(
             peta_path.read_text(encoding="utf-8"),
-            height=650,
+            height=680,
             scrolling=True
         )
+
     else:
         st.error("File peta_interaktif.html tidak ditemukan.")
 
     st.caption(
-        "Peta menampilkan sampel titik kecelakaan untuk "
-        "menjaga kinerja visualisasi."
+        "Peta menggunakan sampel titik kecelakaan "
+        "untuk menjaga kinerja visualisasi."
     )
 
-# ==========================================
-# ANALISIS CLUSTER
-# ==========================================
+# =====================================================
+# 9. ANALISIS CLUSTER
+# =====================================================
 elif menu == "Analisis Cluster":
 
-    st.subheader("📍 Analisis Karakteristik Cluster")
-    st.caption("Perbandingan karakteristik data pada setiap kelompok.")
+    st.markdown(
+        '<div class="section-title">📍 Analisis Karakteristik Cluster</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption("Perbandingan karakteristik hasil pengelompokan.")
 
     st.dataframe(
         karakteristik,
@@ -353,16 +466,16 @@ elif menu == "Analisis Cluster":
         text_auto=".3f"
     )
 
-    fig.update_layout(
-        template="plotly_white",
-        showlegend=False,
-        title_font_size=17
+    fig.update_layout(showlegend=False)
+
+    st.plotly_chart(
+        atur_grafik(fig),
+        use_container_width=True
     )
 
-    st.plotly_chart(fig, use_container_width=True)
-
     st.markdown("---")
-    st.subheader("Tingkat Severity")
+
+    st.markdown("### Distribusi Tingkat Severity")
 
     st.dataframe(
         severity,
@@ -371,7 +484,8 @@ elif menu == "Analisis Cluster":
     )
 
     st.markdown("---")
-    st.subheader("Karakteristik Wilayah")
+
+    st.markdown("### Karakteristik Wilayah Cluster")
 
     st.dataframe(
         wilayah,
@@ -379,21 +493,26 @@ elif menu == "Analisis Cluster":
         hide_index=True
     )
 
-# ==========================================
-# EVALUASI MODEL
-# ==========================================
+# =====================================================
+# 10. EVALUASI MODEL
+# =====================================================
 elif menu == "Evaluasi Model":
 
-    st.subheader("🎯 Evaluasi Algoritma K-Means")
-    st.caption("Hasil evaluasi kualitas pengelompokan data.")
+    st.markdown(
+        '<div class="section-title">🎯 Evaluasi Model K-Means</div>',
+        unsafe_allow_html=True
+    )
 
-    c1, c2 = st.columns(2)
+    st.caption("Hasil evaluasi kualitas pengelompokan.")
 
-    c1.metric("Jumlah Cluster Terpilih", "2")
-    c2.metric("Silhouette Score Akhir", "0.840105")
+    a, b = st.columns(2)
+
+    a.metric("Jumlah Cluster Terpilih", "2")
+    b.metric("Silhouette Score Akhir", "0.840105")
 
     st.markdown("---")
-    st.subheader("Perbandingan Hasil Evaluasi")
+
+    st.markdown("### Tabel Hasil Evaluasi")
 
     st.dataframe(
         evaluasi,
@@ -403,53 +522,97 @@ elif menu == "Evaluasi Model":
 
     st.success(
         "Nilai Silhouette Score sebesar 0.840105 "
-        "menunjukkan hasil pemisahan cluster yang baik "
-        "berdasarkan evaluasi yang dilakukan."
+        "menunjukkan pemisahan cluster yang baik "
+        "berdasarkan pengujian yang dilakukan."
     )
 
-# ==========================================
-# TENTANG PROYEK
-# ==========================================
+# =====================================================
+# 11. TENTANG PROYEK
+# =====================================================
 elif menu == "Tentang Proyek":
 
-    st.subheader("ℹ️ Tentang Proyek")
+    st.markdown(
+        '<div class="section-title">ℹ️ Tentang Proyek</div>',
+        unsafe_allow_html=True
+    )
 
-    st.markdown("""
-    Proyek ini merupakan tugas akhir mata kuliah **Analisis Big Data**
-    yang membahas pengelompokan lokasi kecelakaan lalu lintas
-    di Amerika Serikat.
+    st.write(
+        "Proyek ini merupakan tugas akhir mata kuliah Analisis Big Data "
+        "yang membahas pengelompokan lokasi kecelakaan lalu lintas "
+        "di Amerika Serikat menggunakan algoritma K-Means."
+    )
 
-    ### Informasi Penelitian
+    st.markdown("### Informasi Penelitian")
 
-    | Keterangan | Informasi |
-    |---|---|
-    | Dataset | US Accidents 2016–2023 |
-    | Sumber | Kaggle |
-    | Metode | K-Means Clustering |
-    | Pemrosesan | Apache Spark |
-    | Evaluasi | Silhouette Score |
-    | Visualisasi | Streamlit, Plotly, Folium |
-    | Institusi | Universitas Muhammadiyah Parepare |
-    | Tahun | 2026 |
+    informasi = pd.DataFrame({
+        "Keterangan": [
+            "Mata Kuliah",
+            "Dataset",
+            "Sumber Dataset",
+            "Metode",
+            "Pemrosesan Data",
+            "Evaluasi Model",
+            "Visualisasi",
+            "Institusi",
+            "Tahun"
+        ],
+        "Informasi": [
+            "Analisis Big Data",
+            "US Accidents 2016–2023",
+            "Kaggle",
+            "K-Means Clustering",
+            "Apache Spark",
+            "Silhouette Score",
+            "Streamlit, Plotly, Folium",
+            "Universitas Muhammadiyah Parepare",
+            "2026"
+        ]
+    })
 
-    ### Sumber Dataset
+    st.dataframe(
+        informasi,
+        use_container_width=True,
+        hide_index=True
+    )
 
-    [US Accidents Dataset - Kaggle](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents)
+    st.markdown("### Anggota Kelompok")
 
-    ### Anggota Kelompok
+    anggota = pd.DataFrame({
+        "No": [1, 2, 3, 4],
+        "Nama": [
+            "Rizkayanti",
+            "Supriadi",
+            "Muh Fauzan Abrar",
+            "Imam Saputra Ashaf"
+        ],
+        "NIM": [
+            "223280051",
+            "1224280051",
+            "1224280055",
+            "223280064"
+        ]
+    })
 
-    1. Rizkayanti
-    2. Supriadi
-    3. Muh Fauzan Abrar
-    4. Imam Saputra Ashaf
-    """)
+    st.dataframe(
+        anggota,
+        use_container_width=True,
+        hide_index=True
+    )
 
-# ==========================================
-# FOOTER
-# ==========================================
+    st.markdown("### Sumber Dataset")
+
+    st.markdown(
+        "[Buka Dataset US Accidents di Kaggle](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents)"
+    )
+
+# =====================================================
+# 12. FOOTER
+# =====================================================
 st.markdown("---")
+
 st.markdown("""
 <div class="footer">
+    <b>TRAFFIC ACCIDENT ANALYTICS</b><br>
     Proyek Akhir Analisis Big Data<br>
     Universitas Muhammadiyah Parepare · 2026
 </div>
